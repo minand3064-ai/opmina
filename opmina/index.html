@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>opmina — Pieces</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-color: #050505;
+      --text-color: #f2f2f2;
+      --muted-text: #777777;
+      --card-radius: 6px;
+      --mobile-menu-bg: #0a0a0a;
+    }
+
+    body.light-mode {
+      --bg-color: #f7f6f2;
+      --text-color: #1a1a1a;
+      --muted-text: #888888;
+      --mobile-menu-bg: #eeece4;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      min-height: 100vh;
+    }
+
+    /* 상단 헤더 */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 80px;
+      padding: 0 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 210;
+      background: linear-gradient(to bottom, var(--bg-color) 60%, transparent);
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 14px;
+    }
+
+    .logo {
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-decoration: none;
+      color: var(--text-color);
+    }
+
+    .divider {
+      color: var(--muted-text);
+      font-weight: 300;
+    }
+
+    .active-track-title {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted-text);
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: all 0.35s ease;
+    }
+
+    .active-track-title.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .nav-area {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-color);
+      font-size: 13px;
+      font-weight: 400;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+      position: relative;
+      padding-bottom: 4px;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background-color: var(--text-color);
+      transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      opacity: 1;
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      width: 100%;
+    }
+
+    .theme-toggle {
+      width: 42px;
+      height: 22px;
+      border-radius: 999px;
+      background-color: #1c1c1c;
+      border: 1px solid #333;
+      position: relative;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    body.light-mode .theme-toggle {
+      background-color: #e2e0d8;
+      border-color: #ccc;
+    }
+
+    .theme-toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: #555;
+      transition: transform 0.3s ease, background-color 0.3s;
+    }
+
+    body.light-mode .theme-toggle::after {
+      transform: translateX(20px);
+      background-color: #222;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+    }
+
+    .mobile-menu-btn span {
+      display: block;
+      width: 100%;
+      height: 1.5px;
+      background-color: var(--text-color);
+      transition: transform 0.3s ease, background-color 0.3s;
+    }
+
+    .mobile-menu-btn.active span:nth-child(1) {
+      transform: translateY(3.75px) rotate(45deg);
+    }
+
+    .mobile-menu-btn.active span:nth-child(2) {
+      transform: translateY(-3.75px) rotate(-45deg);
+    }
+
+    /* 태블릿 중앙 전체화면 메뉴 (769px ~ 1024px) */
+    .tablet-center-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-color);
+      z-index: 150;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .tablet-center-menu.open {
+      display: flex;
+    }
+
+    .tablet-center-menu a {
+      text-decoration: none;
+      color: var(--text-color);
+      font-size: 24px;
+      font-weight: 300;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      opacity: 0.75;
+      transition: opacity 0.2s;
+    }
+
+    .tablet-center-menu a:hover,
+    .tablet-center-menu a.active {
+      opacity: 1;
+    }
+
+    /* 모바일 사이드바 (768px 이하) */
+    .mobile-sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.35s ease;
+      z-index: 215;
+    }
+
+    .mobile-sidebar-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .mobile-sidebar {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 100%;
+      max-width: 320px;
+      height: 100%;
+      background-color: var(--mobile-menu-bg);
+      z-index: 220;
+      display: flex;
+      flex-direction: column;
+      padding: 26px 30px 40px;
+      transition: right 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .mobile-sidebar.active {
+      right: 0;
+    }
+
+    .mobile-close-btn {
+      align-self: flex-end;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 28px;
+      line-height: 1;
+      padding: 4px 8px;
+      color: var(--text-color);
+      margin-bottom: 44px;
+      position: relative;
+      z-index: 230;
+    }
+
+    .mobile-nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .mobile-nav-links a {
+      text-decoration: none;
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--text-color);
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+
+    .mobile-nav-links a:hover,
+    .mobile-nav-links a.active {
+      opacity: 1;
+    }
+
+    main {
+      padding: 120px 40px 80px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      width: 100%;
+    }
+
+    .piece-card {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      border-radius: var(--card-radius);
+      overflow: hidden;
+      cursor: pointer;
+      background-color: #141414;
+      display: block;
+      text-decoration: none;
+    }
+
+    .piece-card img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .piece-card:hover img {
+      filter: blur(22px) brightness(0.65);
+      transform: scale(1.06);
+    }
+
+    .piece-number {
+      position: absolute;
+      top: 24px;
+      left: 26px;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 1px;
+      color: rgba(255, 255, 255, 0.85);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .piece-overlay-info {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      z-index: 10;
+      color: #ffffff;
+    }
+
+    .piece-card:hover .piece-overlay-info {
+      opacity: 1;
+    }
+
+    .piece-title {
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .piece-status {
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    /* 태블릿 (769px ~ 1024px): 중앙 전체화면 메뉴 사용 */
+    @media (max-width: 1024px) and (min-width: 769px) {
+      header { padding: 0 28px; }
+      .nav-links { display: none; }
+      .mobile-menu-btn { display: flex; }
+      .mobile-sidebar, .mobile-sidebar-overlay { display: none !important; }
+      main { padding: 114px 32px 80px; }
+    }
+
+    /* 모바일 (768px 이하): 기존 모바일 메뉴 그대로 유지 */
+    @media (max-width: 768px) {
+      header { padding: 0 20px; }
+      .nav-links { display: none; }
+      .mobile-menu-btn {
+        display: flex;
+        justify-content: space-between;
+        width: 24px;
+        height: 16px;
+        gap: 0;
+      }
+      .mobile-menu-btn span {
+        height: 2px;
+      }
+      .mobile-menu-btn.active span:nth-child(1),
+      .mobile-menu-btn.active span:nth-child(2) {
+        transform: none;
+      }
+      .tablet-center-menu { display: none !important; }
+      main { padding: 100px 20px 60px; }
+      .grid-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .piece-card { height: 400px; }
+      .piece-title { font-size: 14px; letter-spacing: 1.5px; }
+      .piece-status { font-size: 9px; letter-spacing: 1.5px; padding: 5px 10px; }
+      .piece-number { font-size: 11px; top: 20px; left: 20px; }
+    }
+  </style>
+
+  <script>
+    if (localStorage.getItem('theme') === 'light') {
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.classList.add('light-mode');
+      });
+    }
+  </script>
+</head>
+<body>
+
+  <header>
+    <div class="brand-area">
+      <a href="index.html" class="logo">opmina</a>
+      <span class="divider">|</span>
+      <span class="active-track-title" id="headerTrackTitle">PIECE TITLE</span>
+    </div>
+
+    <div class="nav-area">
+      <ul class="nav-links">
+        <li><a href="about.html">About</a></li>
+        <li><a href="work.html" class="active">Work</a></li>
+        <li><a href="shop.html">Shop</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <button class="theme-toggle" id="themeToggle" aria-label="테마 전환"></button>
+      <button class="mobile-menu-btn" id="mobileMenuOpen" aria-label="메뉴 열기">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 태블릿 중앙 메뉴 -->
+  <div class="tablet-center-menu" id="tabletCenterMenu">
+    <a href="about.html">About</a>
+    <a href="work.html">Work</a>
+    <a href="shop.html">Shop</a>
+    <a href="contact.html">Contact</a>
+  </div>
+
+  <!-- 모바일 기존 사이드바 -->
+  <div class="mobile-sidebar-overlay" id="mobileOverlay"></div>
+  <nav class="mobile-sidebar" id="mobileSidebar">
+    <button class="mobile-close-btn" id="mobileMenuClose" aria-label="메뉴 닫기">&times;</button>
+    <ul class="mobile-nav-links">
+      <li><a href="about.html">About</a></li>
+      <li><a href="work.html" class="active">Work</a></li>
+      <li><a href="shop.html">Shop</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div class="grid-container">
+      <a href="etude-for-ballet.html" class="piece-card" data-title="Étude for Ballet">
+        <span class="piece-number">N° — 01</span>
+        <img src="img/piece1.jpeg" alt="Piece 01">
+        <div class="piece-overlay-info">
+          <div class="piece-title">Étude for Ballet</div>
+          <div class="piece-status">VIEW DETAIL</div>
+        </div>
+      </a>
+
+      <a href="cellos-tender-coda.html" class="piece-card" data-title="Cello's Tender Coda">
+        <span class="piece-number">N° — 02</span>
+        <img src="img/piece2.jpeg" alt="Piece 02">
+        <div class="piece-overlay-info">
+          <div class="piece-title">Cello's Tender Coda</div>
+          <div class="piece-status">VIEW DETAIL</div>
+        </div>
+      </a>
+
+      <a href="cellos-lyrical-dream.html" class="piece-card" data-title="Cello's Lyrical Dream">
+        <span class="piece-number">N° — 03</span>
+        <img src="img/piece3.jpeg" alt="Piece 03">
+        <div class="piece-overlay-info">
+          <div class="piece-title">Cello's Lyrical Dream</div>
+          <div class="piece-status">VIEW DETAIL</div>
+        </div>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+      document.body.classList.add('light-mode');
+    }
+
+    const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+    const navLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a, .tablet-center-menu a');
+
+    navLinks.forEach(link => {
+      const linkHref = link.getAttribute('href');
+      if (linkHref === currentPath) {
+        link.classList.add('active');
+      } else {
+        link.classList.remove('active');
+      }
+    });
+
+    const cards = document.querySelectorAll('.piece-card');
+    const headerTrackTitle = document.getElementById('headerTrackTitle');
+    const themeToggle = document.getElementById('themeToggle');
+
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('light-mode');
+        const isLight = document.body.classList.contains('light-mode');
+        localStorage.setItem('theme', isLight ? 'light' : 'dark');
+      });
+    }
+
+    const mobileMenuOpen = document.getElementById('mobileMenuOpen');
+    const mobileMenuClose = document.getElementById('mobileMenuClose');
+    const mobileSidebar = document.getElementById('mobileSidebar');
+    const mobileOverlay = document.getElementById('mobileOverlay');
+    const tabletCenterMenu = document.getElementById('tabletCenterMenu');
+
+    function isTabletViewport() {
+      return window.innerWidth <= 1024 && window.innerWidth > 768;
+    }
+
+    function openMobileMenu() {
+      if (isTabletViewport()) {
+        if (tabletCenterMenu && mobileMenuOpen) {
+          const isOpen = tabletCenterMenu.classList.toggle('open');
+          mobileMenuOpen.classList.toggle('active', isOpen);
+        }
+        return;
+      }
+      if (mobileSidebar && mobileOverlay) {
+        mobileSidebar.classList.add('active');
+        mobileOverlay.classList.add('active');
+      }
+    }
+
+    function closeMobileMenu() {
+      if (tabletCenterMenu) tabletCenterMenu.classList.remove('open');
+      if (mobileMenuOpen) mobileMenuOpen.classList.remove('active');
+      if (mobileSidebar && mobileOverlay) {
+        mobileSidebar.classList.remove('active');
+        mobileOverlay.classList.remove('active');
+      }
+    }
+
+    if (mobileMenuOpen) mobileMenuOpen.addEventListener('click', openMobileMenu);
+    if (mobileMenuClose) mobileMenuClose.addEventListener('click', closeMobileMenu);
+    if (mobileOverlay) mobileOverlay.addEventListener('click', closeMobileMenu);
+
+    window.addEventListener('resize', () => {
+      if (!isTabletViewport() && tabletCenterMenu) {
+        tabletCenterMenu.classList.remove('open');
+        if (mobileMenuOpen) mobileMenuOpen.classList.remove('active');
+      }
+    });
+
+    cards.forEach(card => {
+      const title = card.getAttribute('data-title');
+
+      card.addEventListener('mouseenter', () => {
+        if (title) {
+          headerTrackTitle.textContent = title;
+          headerTrackTitle.classList.add('visible');
+        }
+      });
+
+      card.addEventListener('mouseleave', () => {
+        headerTrackTitle.classList.remove('visible');
+      });
+    });
+  </script>
+</body>
+</html>
