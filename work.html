@@ -51,7 +51,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      z-index: 100;
+      z-index: 210;
       background: linear-gradient(to bottom, var(--bg-color) 65%, transparent);
     }
 
@@ -173,20 +173,63 @@
       border: none;
       cursor: pointer;
       flex-direction: column;
-      justify-content: space-between;
-      width: 24px;
-      height: 16px;
+      justify-content: center;
+      gap: 6px;
+      width: 28px;
+      height: 28px;
       padding: 0;
     }
 
     .mobile-menu-btn span {
       display: block;
       width: 100%;
-      height: 2px;
+      height: 1.5px;
       background-color: var(--text-color);
-      transition: background-color 0.3s;
+      transition: transform 0.3s ease, background-color 0.3s;
     }
 
+    .mobile-menu-btn.active span:nth-child(1) {
+      transform: translateY(3.75px) rotate(45deg);
+    }
+
+    .mobile-menu-btn.active span:nth-child(2) {
+      transform: translateY(-3.75px) rotate(-45deg);
+    }
+
+    /* 태블릿(769px ~ 1024px) 전용: shop.html과 동일한 중앙 전체화면 메뉴 */
+    .tablet-center-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-color);
+      z-index: 150;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .tablet-center-menu.open {
+      display: flex;
+    }
+
+    .tablet-center-menu a {
+      text-decoration: none;
+      color: var(--text-color);
+      font-size: 24px;
+      font-weight: 300;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      opacity: 0.75;
+      transition: opacity 0.2s;
+    }
+
+    .tablet-center-menu a:hover,
+    .tablet-center-menu a.active {
+      opacity: 1;
+    }
+
+    /* 모바일(768px 이하) 사이드바 */
     .mobile-sidebar-overlay {
       position: fixed;
       inset: 0;
@@ -195,7 +238,7 @@
       opacity: 0;
       visibility: hidden;
       transition: all 0.35s ease;
-      z-index: 200;
+      z-index: 215;
     }
 
     .mobile-sidebar-overlay.active {
@@ -211,10 +254,10 @@
       max-width: 320px;
       height: 100%;
       background-color: var(--mobile-menu-bg);
-      z-index: 201;
+      z-index: 220;
       display: flex;
       flex-direction: column;
-      padding: 40px 30px;
+      padding: 26px 30px 40px;
       transition: right 0.4s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
@@ -228,8 +271,12 @@
       border: none;
       cursor: pointer;
       font-size: 28px;
+      line-height: 1;
+      padding: 4px 8px;
       color: var(--text-color);
-      margin-bottom: 50px;
+      margin-bottom: 44px;
+      position: relative;
+      z-index: 230;
     }
 
     .mobile-nav-links {
@@ -294,7 +341,7 @@
       transform: scale(1.4);
     }
 
-    /* Work 영역 전체 컨테이너 (상단 텍스트 없이 바로 시작) */
+    /* Work 영역 전체 컨테이너 */
     main {
       padding: 130px 40px 120px;
       max-width: 1600px;
@@ -441,11 +488,35 @@
       border-radius: 999px;
     }
 
-    @media (max-width: 768px) {
-      header { padding: 0 20px; }
+    /* 태블릿(769px ~ 1024px): 햄버거 노출 + 중앙 전체화면 메뉴 사용 */
+    @media (max-width: 1024px) and (min-width: 769px) {
+      header { padding: 0 28px; }
       .nav-links { display: none; }
       .mobile-menu-btn { display: flex; }
       .side-scroll-nav { display: none; }
+      .mobile-sidebar, .mobile-sidebar-overlay { display: none !important; }
+    }
+
+    /* 모바일(768px 이하): 태블릿 중앙 메뉴 숨기고 모바일 사이드바 유지 */
+    @media (max-width: 768px) {
+      header { padding: 0 20px; }
+      .nav-links { display: none; }
+      .mobile-menu-btn {
+        display: flex;
+        justify-content: space-between;
+        width: 24px;
+        height: 16px;
+        gap: 0;
+      }
+      .mobile-menu-btn span {
+        height: 2px;
+      }
+      .mobile-menu-btn.active span:nth-child(1),
+      .mobile-menu-btn.active span:nth-child(2) {
+        transform: none;
+      }
+      .side-scroll-nav { display: none; }
+      .tablet-center-menu { display: none !important; }
       main { padding: 110px 20px 60px; }
       .grid-container {
         grid-template-columns: 1fr;
@@ -479,7 +550,7 @@
       <ul class="nav-links">
         <li><a href="about.html">About</a></li>
         <li><a href="work.html" class="active">Work</a></li>
-        <li><a href="stories.html">Stories</a></li>
+        <li><a href="shop.html">Shop</a></li>
         <li><a href="contact.html">Contact</a></li>
       </ul>
       <button class="theme-toggle" id="themeToggle" aria-label="테마 전환"></button>
@@ -490,20 +561,28 @@
     </div>
   </header>
 
+  <!-- 태블릿 중앙 메뉴 (shop.html과 동일 디자인) -->
+  <div class="tablet-center-menu" id="tabletCenterMenu">
+    <a href="about.html">About</a>
+    <a href="work.html">Work</a>
+    <a href="shop.html">Shop</a>
+    <a href="contact.html">Contact</a>
+  </div>
+
+  <!-- 모바일 사이드바 -->
   <div class="mobile-sidebar-overlay" id="mobileOverlay"></div>
   <nav class="mobile-sidebar" id="mobileSidebar">
     <button class="mobile-close-btn" id="mobileMenuClose" aria-label="메뉴 닫기">&times;</button>
     <ul class="mobile-nav-links">
       <li><a href="about.html">About</a></li>
       <li><a href="work.html" class="active">Work</a></li>
-      <li><a href="stories.html">Stories</a></li>
+      <li><a href="shop.html">Shop</a></li>
       <li><a href="contact.html">Contact</a></li>
     </ul>
   </nav>
 
-  <!-- Work 영역: 텍스트 섹션 없이 바로 시작 -->
+  <!-- Work 영역 -->
   <main>
-    
     <!-- 1. 낭만주의 클래식 섹션 -->
     <section class="work-category-section" id="sec-classical">
       <div class="category-header">
@@ -557,7 +636,6 @@
       </div>
       <div class="empty-slot">COMING SOON</div>
     </section>
-
   </main>
 
   <script>
@@ -567,7 +645,7 @@
     }
 
     const currentPath = window.location.pathname.split('/').pop() || 'work.html';
-    const navLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a');
+    const navLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a, .tablet-center-menu a');
 
     navLinks.forEach(link => {
       const linkHref = link.getAttribute('href');
@@ -582,11 +660,7 @@
     if (themeToggle) {
       themeToggle.addEventListener('click', () => {
         document.body.classList.toggle('light-mode');
-        if (document.body.classList.contains('light-mode')) {
-          localStorage.setItem('theme', 'light');
-        } else {
-          localStorage.setItem('theme', 'dark');
-        }
+        localStorage.setItem('theme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
       });
     }
 
@@ -594,8 +668,20 @@
     const mobileMenuClose = document.getElementById('mobileMenuClose');
     const mobileSidebar = document.getElementById('mobileSidebar');
     const mobileOverlay = document.getElementById('mobileOverlay');
+    const tabletCenterMenu = document.getElementById('tabletCenterMenu');
+
+    function isTabletViewport() {
+      return window.innerWidth <= 1024 && window.innerWidth > 768;
+    }
 
     function openMobileMenu() {
+      if (isTabletViewport()) {
+        if (tabletCenterMenu && mobileMenuOpen) {
+          const isOpen = tabletCenterMenu.classList.toggle('open');
+          mobileMenuOpen.classList.toggle('active', isOpen);
+        }
+        return;
+      }
       if (mobileSidebar && mobileOverlay) {
         mobileSidebar.classList.add('active');
         mobileOverlay.classList.add('active');
@@ -603,6 +689,8 @@
     }
 
     function closeMobileMenu() {
+      if (tabletCenterMenu) tabletCenterMenu.classList.remove('open');
+      if (mobileMenuOpen) mobileMenuOpen.classList.remove('active');
       if (mobileSidebar && mobileOverlay) {
         mobileSidebar.classList.remove('active');
         mobileOverlay.classList.remove('active');
@@ -612,6 +700,13 @@
     if (mobileMenuOpen) mobileMenuOpen.addEventListener('click', openMobileMenu);
     if (mobileMenuClose) mobileMenuClose.addEventListener('click', closeMobileMenu);
     if (mobileOverlay) mobileOverlay.addEventListener('click', closeMobileMenu);
+
+    window.addEventListener('resize', () => {
+      if (!isTabletViewport() && tabletCenterMenu) {
+        tabletCenterMenu.classList.remove('open');
+        if (mobileMenuOpen) mobileMenuOpen.classList.remove('active');
+      }
+    });
 
     const cards = document.querySelectorAll('.piece-card');
     const headerTrackTitle = document.getElementById('headerTrackTitle');
@@ -633,9 +728,7 @@
       });
     });
 
-    // 제이쿼리 기반 인터랙션 (카드 순차 등장 + 스크롤 리빌 + 우측 도트 이동 + 페이지 전환)
     $(document).ready(function() {
-      // 1. 카드 순차적 페이드 & 슬라이드 업 등장
       function revealCards() {
         const windowBottom = $(window).scrollTop() + $(window).height();
 
@@ -657,7 +750,6 @@
 
       revealCards();
 
-      // 2. 스크롤 진행 바 & 우측 네비게이션 도트 활성화
       $(window).on('scroll', function() {
         revealCards();
 
@@ -666,7 +758,6 @@
         const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
         $('#scrollProgress').css('width', scrollPercent + '%');
 
-        // 현재 보고 있는 섹션 체크
         $('.work-category-section').each(function(idx) {
           const top = $(this).offset().top - 250;
           const bottom = top + $(this).outerHeight();
@@ -677,7 +768,6 @@
         });
       });
 
-      // 3. 우측 도트 클릭 시 해당 카테고리로 부드럽게 스크롤 이동
       $('.side-dot').on('click', function() {
         const targetId = $(this).data('target');
         const targetOffset = $(targetId).offset().top - 110;
@@ -686,7 +776,6 @@
         }, 650);
       });
 
-      // 4. 카드 클릭 시 페이드아웃 후 상세 페이지 이동
       $('.piece-card').on('click', function(e) {
         const targetUrl = $(this).attr('href');
         if (targetUrl) {

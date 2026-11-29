@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>opmina — Kitty Paws Laptop Case</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <style>
+    :root {
+      --bg-color: #050505;
+      --text-color: #f2f2f2;
+      --muted-text: #777777;
+      --surface-bg: #111111;
+      --modal-bg: #101010;
+      --border-color: rgba(255, 255, 255, 0.16);
+      --input-bg: #181818;
+      --accent-solid: #f2f2f2;
+      --accent-solid-text: #050505;
+    }
+
+    body.light-mode {
+      --bg-color: #f7f6f2;
+      --text-color: #1a1a1a;
+      --muted-text: #888888;
+      --surface-bg: #eeece4;
+      --modal-bg: #fbfaf7;
+      --border-color: rgba(0, 0, 0, 0.16);
+      --input-bg: #efede5;
+      --accent-solid: #1a1a1a;
+      --accent-solid-text: #f7f6f2;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      min-height: 100vh;
+      opacity: 0;
+    }
+
+    header {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 80px;
+      padding: 0 40px;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 200;
+      background: linear-gradient(to bottom, var(--bg-color) 65%, transparent);
+    }
+
+    .brand-area { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+    .logo { font-weight: 500; letter-spacing: 1.5px; text-decoration: none; color: var(--text-color); }
+    .divider { color: var(--muted-text); font-weight: 300; }
+    .back-link {
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted-text); text-decoration: none; transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--text-color); }
+
+    .nav-area { display: flex; align-items: center; gap: 28px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--text-color); font-size: 13px; font-weight: 400;
+      opacity: 0.7; transition: opacity 0.2s; position: relative; padding-bottom: 4px;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: 0; left: 0;
+      width: 0; height: 1px; background-color: var(--text-color); transition: width 0.3s;
+    }
+    .nav-links a:hover, .nav-links a.active { opacity: 1; }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+    .theme-toggle {
+      width: 42px; height: 22px; border-radius: 999px;
+      background-color: #1c1c1c; border: 1px solid #333; position: relative; cursor: pointer;
+    }
+    body.light-mode .theme-toggle { background-color: #e2e0d8; border-color: #ccc; }
+    .theme-toggle::after {
+      content: ''; position: absolute; top: 2px; left: 2px;
+      width: 16px; height: 16px; border-radius: 50%; background-color: #555; transition: transform 0.3s;
+    }
+    body.light-mode .theme-toggle::after { transform: translateX(20px); background-color: #222; }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      width: 28px;
+      height: 28px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+    .hamburger span {
+      display: block;
+      width: 100%;
+      height: 1.5px;
+      background-color: var(--text-color);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .hamburger.active span:nth-child(1) {
+      transform: translateY(3.75px) rotate(45deg);
+    }
+    .hamburger.active span:nth-child(2) {
+      transform: translateY(-3.75px) rotate(-45deg);
+    }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-color);
+      z-index: 150;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 32px;
+    }
+    .mobile-menu.open {
+      display: flex;
+    }
+    .mobile-menu a {
+      text-decoration: none;
+      color: var(--text-color);
+      font-size: 24px;
+      font-weight: 300;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      opacity: 0.75;
+      transition: opacity 0.2s;
+    }
+    .mobile-menu a:hover, .mobile-menu a.active {
+      opacity: 1;
+    }
+
+    main {
+      padding: 120px 40px 120px;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .pdp-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 64px;
+      align-items: start;
+    }
+
+    .pdp-gallery {
+      position: sticky;
+      top: 110px;
+    }
+
+    .pdp-img-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 6px;
+      overflow: hidden;
+      background-color: var(--surface-bg);
+    }
+
+    .pdp-img-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.25s ease;
+    }
+
+    .gallery-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background-color: rgba(15, 15, 15, 0.55);
+      color: #f2f2f2;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.85;
+      transition: opacity 0.2s ease, background-color 0.2s ease;
+      z-index: 5;
+    }
+    .gallery-nav-btn:hover {
+      opacity: 1;
+      background-color: rgba(15, 15, 15, 0.82);
+    }
+    .gallery-prev { left: 12px; }
+    .gallery-next { right: 12px; }
+
+    .pdp-img-caption {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted-text);
+    }
+
+    .pdp-thumbs {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .pdp-thumb-btn {
+      width: 64px;
+      height: 80px;
+      padding: 0;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background-color: var(--surface-bg);
+      cursor: pointer;
+      opacity: 0.55;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+    }
+    .pdp-thumb-btn:hover {
+      opacity: 0.85;
+    }
+    .pdp-thumb-btn.active {
+      opacity: 1;
+      border-color: var(--text-color);
+    }
+    .pdp-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .pdp-info { padding-top: 8px; }
+    .pdp-eyebrow {
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted-text); margin-bottom: 10px;
+    }
+    .pdp-title {
+      font-size: 24px; font-weight: 400; letter-spacing: 1.4px;
+      text-transform: uppercase; line-height: 1.35; margin-bottom: 10px;
+    }
+    .pdp-price {
+      font-size: 15px; font-weight: 400; letter-spacing: 0.6px;
+      margin-bottom: 24px; opacity: 0.9;
+    }
+    .pdp-rule {
+      width: 100%; height: 1px; background-color: var(--border-color); margin-bottom: 24px;
+    }
+
+    /* 사이즈 옵션 선택 란 */
+    .pdp-option-group {
+      margin-bottom: 28px;
+    }
+    .pdp-option-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .pdp-option-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted-text);
+    }
+    .pdp-option-selected {
+      font-size: 12px;
+      color: var(--text-color);
+      opacity: 0.85;
+    }
+    .pdp-option-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .size-option-btn {
+      padding: 12px 14px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background-color: transparent;
+      color: var(--text-color);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .size-option-btn:hover {
+      border-color: var(--text-color);
+    }
+    .size-option-btn.active {
+      border-color: var(--accent-solid);
+      background-color: var(--accent-solid);
+      color: var(--accent-solid-text);
+    }
+    .size-option-name {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+    }
+    .size-option-dim {
+      font-size: 11px;
+      font-weight: 300;
+      opacity: 0.78;
+    }
+
+    .pdp-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 44px;
+    }
+
+    .pdp-btn {
+      height: 46px; border-radius: 4px; font-family: inherit;
+      font-size: 12px; font-weight: 400; letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer; transition: all 0.25s ease;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pdp-btn-buy {
+      background-color: var(--accent-solid);
+      color: var(--accent-solid-text);
+      border: 1px solid var(--accent-solid);
+    }
+    .pdp-btn-buy:hover { opacity: 0.86; }
+    .pdp-btn-cart {
+      background-color: transparent;
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+    }
+    .pdp-btn-cart:hover {
+      border-color: var(--text-color);
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+    body.light-mode .pdp-btn-cart:hover { background-color: rgba(0, 0, 0, 0.04); }
+
+    .pdp-accordion { border-top: 1px solid var(--border-color); }
+    .accordion-item { border-bottom: 1px solid var(--border-color); }
+    .accordion-trigger {
+      width: 100%; padding: 16px 2px; background: none; border: none;
+      color: var(--text-color); font-family: inherit; font-size: 11px;
+      font-weight: 400; letter-spacing: 2px; text-transform: uppercase;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; text-align: left;
+    }
+    .accordion-arrow {
+      font-size: 13px; color: var(--muted-text);
+      transition: transform 0.25s ease, color 0.2s ease;
+    }
+    .accordion-trigger:hover .accordion-arrow { color: var(--text-color); }
+    .accordion-item.open .accordion-arrow { transform: rotate(180deg); color: var(--text-color); }
+    .accordion-panel {
+      display: none; padding: 0 2px 18px; font-size: 13px;
+      font-weight: 300; line-height: 1.8; color: var(--text-color); opacity: 0.82;
+    }
+
+    .login-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px);
+      z-index: 300; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-backdrop.open { display: flex; }
+    .login-modal {
+      width: 100%; max-width: 400px; background-color: var(--modal-bg);
+      border: 1px solid var(--border-color); border-radius: 10px;
+      padding: 32px 28px; position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .login-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .login-eyebrow { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted-text); }
+    .login-close { background: none; border: none; color: var(--muted-text); font-size: 20px; line-height: 1; cursor: pointer; padding: 4px; }
+    .login-close:hover { color: var(--text-color); }
+    .login-title { font-size: 20px; font-weight: 400; letter-spacing: 1px; margin-bottom: 8px; }
+    .login-sub { font-size: 12px; color: var(--muted-text); line-height: 1.5; margin-bottom: 24px; }
+    .login-field { margin-bottom: 16px; }
+    .login-field label { display: block; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted-text); margin-bottom: 6px; }
+    .login-field input {
+      width: 100%; height: 42px; padding: 0 14px; border-radius: 6px;
+      border: 1px solid var(--border-color); background-color: var(--input-bg);
+      color: var(--text-color); font-family: inherit; font-size: 13px; outline: none;
+    }
+    .login-field input:focus { border-color: var(--text-color); }
+    .login-submit {
+      width: 100%; height: 42px; margin-top: 8px; border-radius: 999px;
+      border: 1px solid var(--accent-solid); background-color: var(--accent-solid);
+      color: var(--accent-solid-text); font-family: inherit; font-size: 12px;
+      letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: opacity 0.2s ease;
+    }
+    .login-submit:hover { opacity: 0.88; }
+    .login-status { margin-top: 14px; font-size: 12px; color: var(--muted-text); min-height: 18px; text-align: center; }
+
+    /* 태블릿 (1024px 이하) */
+    @media (max-width: 1024px) {
+      header { padding: 0 28px; }
+      .nav-area { gap: 18px; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+
+      main { padding: 108px 28px 80px; }
+      .pdp-layout { grid-template-columns: 1fr; gap: 32px; }
+      .pdp-gallery {
+        position: static;
+        max-width: 540px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .pdp-img-frame {
+        aspect-ratio: 4 / 4.6;
+      }
+    }
+
+    /* 모바일 (768px 이하) */
+    @media (max-width: 768px) {
+      header { padding: 0 24px; }
+      main { padding: 100px 24px 70px; }
+      .pdp-gallery {
+        max-width: 390px;
+      }
+      .pdp-img-frame {
+        aspect-ratio: 4 / 4.6;
+      }
+      .pdp-thumb-btn {
+        width: 56px;
+        height: 70px;
+      }
+      .pdp-title { font-size: 20px; }
+      .pdp-option-grid { grid-template-columns: 1fr; gap: 8px; }
+      .pdp-actions {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 32px;
+      }
+      .pdp-btn {
+        height: 44px;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-area">
+      <a href="work.html" class="logo">opmina</a>
+      <span class="divider">|</span>
+      <a href="shop.html" class="back-link">&larr; Shop</a>
+    </div>
+    <div class="nav-area">
+      <ul class="nav-links">
+        <li><a href="about.html">About</a></li>
+        <li><a href="work.html">Work</a></li>
+        <li><a href="shop.html" class="active">Shop</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle Theme"></button>
+      <button class="hamburger" id="hamburgerBtn" aria-label="Open Menu">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="about.html">About</a>
+    <a href="work.html">Work</a>
+    <a href="shop.html" class="active">Shop</a>
+    <a href="contact.html">Contact</a>
+  </div>
+
+  <main>
+    <div class="pdp-layout">
+      <div class="pdp-gallery">
+        <div class="pdp-img-frame" id="pdpImgFrame">
+          <img id="pdpMainImg" src="img/obj1.png" alt="Kitty Paws Laptop Case">
+          <button type="button" class="gallery-nav-btn gallery-prev" id="galleryPrev" aria-label="이전 사진">&#8249;</button>
+          <button type="button" class="gallery-nav-btn gallery-next" id="galleryNext" aria-label="다음 사진">&#8250;</button>
+        </div>
+
+        <div class="pdp-img-caption">
+          <span id="galleryCounter">01 / 02</span>
+          <span id="galleryCaptionLabel">OBJ — 01 · MAIN</span>
+        </div>
+
+        <div class="pdp-thumbs" role="group" aria-label="상품 이미지 선택">
+          <button type="button" class="pdp-thumb-btn active" data-index="0" aria-label="메인 이미지 보기">
+            <img src="img/obj1.png" alt="Kitty Paws Laptop Case Main">
+          </button>
+          <button type="button" class="pdp-thumb-btn" data-index="1" aria-label="디테일 컷 보기">
+            <img src="img/obj1-1.png" alt="Kitty Paws Laptop Case Detail">
+          </button>
+        </div>
+      </div>
+
+      <div class="pdp-info">
+        <div class="pdp-eyebrow">OBJ — 01 · MACBOOK &amp; LAPTOP CASE</div>
+        <h1 class="pdp-title">Kitty Paws Laptop Case</h1>
+        <div class="pdp-price">KRW 85,000</div>
+
+        <div class="pdp-rule"></div>
+
+        <div class="pdp-option-group">
+          <div class="pdp-option-header">
+            <span class="pdp-option-label">Size Option</span>
+            <span class="pdp-option-selected" id="selectedSizeText">테블릿용 (34.5 × 25.0 cm)</span>
+          </div>
+          <div class="pdp-option-grid" role="group" aria-label="사이즈 선택">
+            <button
+              type="button"
+              class="size-option-btn active"
+              data-size="테블릿용 (34.5 × 25.0 cm)"
+              aria-pressed="true"
+            >
+              <span class="size-option-name">테블릿용</span>
+              <span class="size-option-dim">34.5 × 25.0 cm</span>
+            </button>
+            <button
+              type="button"
+              class="size-option-btn"
+              data-size="노트북용 (39.0 × 28.0 cm)"
+              aria-pressed="false"
+            >
+              <span class="size-option-name">노트북용</span>
+              <span class="size-option-dim">39.0 × 28.0 cm</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pdp-actions">
+          <button type="button" class="pdp-btn pdp-btn-buy action-btn" data-trigger="buy">BUY</button>
+          <button type="button" class="pdp-btn pdp-btn-cart action-btn" data-trigger="cart">CART</button>
+        </div>
+
+        <div class="pdp-accordion">
+          <div class="accordion-item open">
+            <button type="button" class="accordion-trigger" aria-expanded="true">
+              <span>Description</span>
+              <span class="accordion-arrow">&uarr;</span>
+            </button>
+            <div class="accordion-panel" style="display: block;">
+              A MacBook and laptop case—not a diary or notebook. Cream patchwork fabric, lace, satin ribbon, small studs, and the kitty paws label come together with a soft, romantic mood.
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger" aria-expanded="false">
+              <span>Size Guide</span>
+              <span class="accordion-arrow">&uarr;</span>
+            </button>
+            <div class="accordion-panel">
+              테블릿용: 34.5 × 25.0 cm / 노트북용: 39.0 × 28.0 cm. 기기 및 보호 케이스 두께에 맞춰 사이즈를 선택해 주세요.
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger" aria-expanded="false">
+              <span>Fabric &amp; Care</span>
+              <span class="accordion-arrow">&uarr;</span>
+            </button>
+            <div class="accordion-panel">
+              Patchwork cotton/linen fabric with lace, ribbon, and stud details. Spot clean lightly with a soft dry or slightly damp cloth; avoid machine washing and heavy friction.
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger" aria-expanded="false">
+              <span>Notice</span>
+              <span class="accordion-arrow">&uarr;</span>
+            </button>
+            <div class="accordion-panel">
+              Subtle variations in fabric grain, lace trim, ribbon placement, and stud finish are natural traits of handcrafted pieces. Take care against snagging or rubbing inside a bag.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="login-backdrop" id="loginBackdrop" aria-hidden="true">
+    <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <div class="login-top">
+        <span class="login-eyebrow" id="loginIntentLabel">Account Required</span>
+        <button type="button" class="login-close" id="closeLoginModal" aria-label="Close login modal">&times;</button>
+      </div>
+      <h2 class="login-title" id="loginTitle">Sign in to opmina</h2>
+      <p class="login-sub" id="loginSubText">Continue with your account to proceed.</p>
+
+      <form id="loginForm">
+        <div class="login-field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="login-field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="login-submit">Log In</button>
+        <p class="login-status" id="loginStatus"></p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') document.body.classList.add('light-mode');
+
+    $('#themeToggle').on('click', () => {
+      $('body').toggleClass('light-mode');
+      localStorage.setItem('theme', $('body').hasClass('light-mode') ? 'light' : 'dark');
+    });
+
+    $('#hamburgerBtn').on('click', function() {
+      $(this).toggleClass('active');
+      $('#mobileMenu').toggleClass('open');
+    });
+
+    $(document).ready(function() {
+      $('body').animate({ opacity: 1 }, 450);
+
+      // 갤러리 이미지 전환 (메인 + 디테일 컷)
+      const galleryItems = [
+        {
+          src: 'img/obj1.png',
+          alt: 'Kitty Paws Laptop Case Main',
+          label: 'OBJ — 01 · MAIN'
+        },
+        {
+          src: 'img/obj1-1.png',
+          alt: 'Kitty Paws Laptop Case Detail',
+          label: 'OBJ — 01 · DETAIL (TABLET & LAPTOP SIZE)'
+        }
+      ];
+      let currentSlide = 0;
+
+      function updateGallery(index) {
+        currentSlide = (index + galleryItems.length) % galleryItems.length;
+        const item = galleryItems[currentSlide];
+
+        $('#pdpMainImg').attr({ src: item.src, alt: item.alt });
+        $('#galleryCounter').text(`0${currentSlide + 1} / 0${galleryItems.length}`);
+        $('#galleryCaptionLabel').text(item.label);
+
+        $('.pdp-thumb-btn').removeClass('active');
+        $(`.pdp-thumb-btn[data-index="${currentSlide}"]`).addClass('active');
+      }
+
+      $('#galleryPrev').on('click', () => updateGallery(currentSlide - 1));
+      $('#galleryNext').on('click', () => updateGallery(currentSlide + 1));
+      $('.pdp-thumb-btn').on('click', function() {
+        updateGallery(Number($(this).data('index')));
+      });
+
+      // 모바일 터치 스와이프 지원
+      let touchStartX = 0;
+      const frameEl = document.getElementById('pdpImgFrame');
+      frameEl.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      frameEl.addEventListener('touchend', (e) => {
+        const diffX = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diffX) > 40) {
+          updateGallery(diffX < 0 ? currentSlide + 1 : currentSlide - 1);
+        }
+      }, { passive: true });
+
+      let selectedSize = '테블릿용 (34.5 × 25.0 cm)';
+
+      $('.size-option-btn').on('click', function() {
+        $('.size-option-btn').removeClass('active').attr('aria-pressed', 'false');
+        $(this).addClass('active').attr('aria-pressed', 'true');
+        selectedSize = $(this).data('size');
+        $('#selectedSizeText').text(selectedSize);
+      });
+
+      $('.accordion-trigger').on('click', function() {
+        const $item = $(this).closest('.accordion-item');
+        const $panel = $item.find('.accordion-panel');
+        const isOpen = $item.hasClass('open');
+
+        $item.toggleClass('open');
+        $(this).attr('aria-expanded', String(!isOpen));
+        $panel.stop(true, true).slideToggle(220);
+      });
+
+      let pendingAction = null;
+
+      function openLoginModal(actionType) {
+        pendingAction = actionType;
+        if (actionType === 'buy') {
+          $('#loginIntentLabel').text('Buy · Login First');
+          $('#loginSubText').text(`Please sign in first to purchase Kitty Paws Laptop Case (${selectedSize}).`);
+        } else {
+          $('#loginIntentLabel').text('Cart · Login First');
+          $('#loginSubText').text(`Please sign in first to add Kitty Paws Laptop Case (${selectedSize}) to your cart.`);
+        }
+        $('#loginStatus').text('');
+        $('#loginBackdrop').addClass('open').attr('aria-hidden', 'false');
+        setTimeout(() => $('#loginEmail').trigger('focus'), 50);
+      }
+
+      function closeLoginModal() {
+        $('#loginBackdrop').removeClass('open').attr('aria-hidden', 'true');
+        pendingAction = null;
+      }
+
+      $('.action-btn').on('click', function() {
+        const action = $(this).data('trigger');
+        openLoginModal(action);
+      });
+
+      $('#closeLoginModal').on('click', closeLoginModal);
+
+      $('#loginBackdrop').on('click', function(e) {
+        if (e.target === this) closeLoginModal();
+      });
+
+      $(document).on('keydown', function(e) {
+        if (e.key === 'Escape' && $('#loginBackdrop').hasClass('open')) {
+          closeLoginModal();
+          return;
+        }
+        if (!$('#loginBackdrop').hasClass('open')) {
+          if (e.key === 'ArrowLeft') updateGallery(currentSlide - 1);
+          if (e.key === 'ArrowRight') updateGallery(currentSlide + 1);
+        }
+      });
+
+      $('#loginForm').on('submit', function(e) {
+        e.preventDefault();
+        const email = $('#loginEmail').val().trim();
+        if (!email) return;
+        const nextLabel = pendingAction === 'buy' ? '결제 단계' : '장바구니 단계';
+        $('#loginStatus').text(`${email} 로그인 확인 — [${selectedSize}] ${nextLabel}를 연결합니다.`);
+      });
+    });
+  </script>
+</body>
+</html>

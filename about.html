@@ -68,7 +68,7 @@
       transform: translateY(-25px);
     }
 
-  .about-img {
+    .about-img {
       width: 100%;
       height: auto; /* 세로 고정을 풀고 원본 비율 그대로 나오게 설정 */
       object-fit: contain; /* 이미지가 잘리지 않고 전체가 다 보이도록 설정 */
@@ -76,7 +76,6 @@
       margin-bottom: 40px;
     }
 
-    
     .about-meta {
       font-size: 12px;
       letter-spacing: 2px;
@@ -111,6 +110,14 @@
       .about-desc { font-size: 14px; }
     }
   </style>
+
+  <script>
+    if (localStorage.getItem('theme') === 'light') {
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.classList.add('light-mode');
+      });
+    }
+  </script>
 </head>
 <body>
   <header>
@@ -124,14 +131,15 @@
       <img src="img/me.jpg" alt="Mina" class="about-img">
       <div class="about-meta">Profile &bull; opmina</div>
       <h1 class="about-title">Mina</h1>
-      <!-- <p class="about-desc">
-        Classical composition background, exploring the intersection of sound, branding, and visual aesthetics. Curating atmospheres through delicate melodies and thoughtful spaces.
-      </p> -->
     </div>
   </main>
 
   <script>
     $(document).ready(function() {
+      if (localStorage.getItem('theme') === 'light') {
+        $('body').addClass('light-mode');
+      }
+
       // 페이지 진입 시 사진과 글자가 위에서 아래로 부드럽게 스르륵 내려오는 애니메이션
       $('.animate-content').stop().animate({
         opacity: 1

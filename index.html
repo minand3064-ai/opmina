@@ -49,7 +49,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      z-index: 100;
+      z-index: 210;
       background: linear-gradient(to bottom, var(--bg-color) 60%, transparent);
     }
 
@@ -171,20 +171,63 @@
       border: none;
       cursor: pointer;
       flex-direction: column;
-      justify-content: space-between;
-      width: 24px;
-      height: 16px;
+      justify-content: center;
+      gap: 6px;
+      width: 28px;
+      height: 28px;
       padding: 0;
     }
 
     .mobile-menu-btn span {
       display: block;
       width: 100%;
-      height: 2px;
+      height: 1.5px;
       background-color: var(--text-color);
-      transition: background-color 0.3s;
+      transition: transform 0.3s ease, background-color 0.3s;
     }
 
+    .mobile-menu-btn.active span:nth-child(1) {
+      transform: translateY(3.75px) rotate(45deg);
+    }
+
+    .mobile-menu-btn.active span:nth-child(2) {
+      transform: translateY(-3.75px) rotate(-45deg);
+    }
+
+    /* 태블릿 중앙 전체화면 메뉴 (769px ~ 1024px) */
+    .tablet-center-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-color);
+      z-index: 150;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .tablet-center-menu.open {
+      display: flex;
+    }
+
+    .tablet-center-menu a {
+      text-decoration: none;
+      color: var(--text-color);
+      font-size: 24px;
+      font-weight: 300;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      opacity: 0.75;
+      transition: opacity 0.2s;
+    }
+
+    .tablet-center-menu a:hover,
+    .tablet-center-menu a.active {
+      opacity: 1;
+    }
+
+    /* 모바일 사이드바 (768px 이하) */
     .mobile-sidebar-overlay {
       position: fixed;
       inset: 0;
@@ -193,7 +236,7 @@
       opacity: 0;
       visibility: hidden;
       transition: all 0.35s ease;
-      z-index: 200;
+      z-index: 215;
     }
 
     .mobile-sidebar-overlay.active {
@@ -209,10 +252,10 @@
       max-width: 320px;
       height: 100%;
       background-color: var(--mobile-menu-bg);
-      z-index: 201;
+      z-index: 220;
       display: flex;
       flex-direction: column;
-      padding: 40px 30px;
+      padding: 26px 30px 40px;
       transition: right 0.4s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
@@ -226,8 +269,12 @@
       border: none;
       cursor: pointer;
       font-size: 28px;
+      line-height: 1;
+      padding: 4px 8px;
       color: var(--text-color);
-      margin-bottom: 50px;
+      margin-bottom: 44px;
+      position: relative;
+      z-index: 230;
     }
 
     .mobile-nav-links {
@@ -264,7 +311,6 @@
       width: 100%;
     }
 
-    /* 카드 전체를 링크(<a>)로 처리하여 이미지나 카드 아무 곳이나 누르면 상세페이지로 이동 */
     .piece-card {
       position: relative;
       width: 100%;
@@ -343,10 +389,34 @@
       border-radius: 999px;
     }
 
+    /* 태블릿 (769px ~ 1024px): 중앙 전체화면 메뉴 사용 */
+    @media (max-width: 1024px) and (min-width: 769px) {
+      header { padding: 0 28px; }
+      .nav-links { display: none; }
+      .mobile-menu-btn { display: flex; }
+      .mobile-sidebar, .mobile-sidebar-overlay { display: none !important; }
+      main { padding: 114px 32px 80px; }
+    }
+
+    /* 모바일 (768px 이하): 기존 모바일 메뉴 그대로 유지 */
     @media (max-width: 768px) {
       header { padding: 0 20px; }
       .nav-links { display: none; }
-      .mobile-menu-btn { display: flex; }
+      .mobile-menu-btn {
+        display: flex;
+        justify-content: space-between;
+        width: 24px;
+        height: 16px;
+        gap: 0;
+      }
+      .mobile-menu-btn span {
+        height: 2px;
+      }
+      .mobile-menu-btn.active span:nth-child(1),
+      .mobile-menu-btn.active span:nth-child(2) {
+        transform: none;
+      }
+      .tablet-center-menu { display: none !important; }
       main { padding: 100px 20px 60px; }
       .grid-container {
         grid-template-columns: 1fr;
@@ -358,6 +428,14 @@
       .piece-number { font-size: 11px; top: 20px; left: 20px; }
     }
   </style>
+
+  <script>
+    if (localStorage.getItem('theme') === 'light') {
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.classList.add('light-mode');
+      });
+    }
+  </script>
 </head>
 <body>
 
@@ -372,7 +450,7 @@
       <ul class="nav-links">
         <li><a href="about.html">About</a></li>
         <li><a href="work.html" class="active">Work</a></li>
-        <li><a href="stories.html">Stories</a></li>
+        <li><a href="shop.html">Shop</a></li>
         <li><a href="contact.html">Contact</a></li>
       </ul>
       <button class="theme-toggle" id="themeToggle" aria-label="테마 전환"></button>
@@ -383,20 +461,28 @@
     </div>
   </header>
 
+  <!-- 태블릿 중앙 메뉴 -->
+  <div class="tablet-center-menu" id="tabletCenterMenu">
+    <a href="about.html">About</a>
+    <a href="work.html">Work</a>
+    <a href="shop.html">Shop</a>
+    <a href="contact.html">Contact</a>
+  </div>
+
+  <!-- 모바일 기존 사이드바 -->
   <div class="mobile-sidebar-overlay" id="mobileOverlay"></div>
   <nav class="mobile-sidebar" id="mobileSidebar">
     <button class="mobile-close-btn" id="mobileMenuClose" aria-label="메뉴 닫기">&times;</button>
     <ul class="mobile-nav-links">
       <li><a href="about.html">About</a></li>
       <li><a href="work.html" class="active">Work</a></li>
-      <li><a href="stories.html">Stories</a></li>
+      <li><a href="shop.html">Shop</a></li>
       <li><a href="contact.html">Contact</a></li>
     </ul>
   </nav>
 
   <main>
     <div class="grid-container">
-      <!-- 첫 번째 곡 카드 (클릭 시 1번 상세 페이지로 이동) -->
       <a href="etude-for-ballet.html" class="piece-card" data-title="Étude for Ballet">
         <span class="piece-number">N° — 01</span>
         <img src="img/piece1.jpeg" alt="Piece 01">
@@ -406,7 +492,6 @@
         </div>
       </a>
 
-      <!-- 두 번째 곡 카드 (클릭 시 2번 상세 페이지로 이동) -->
       <a href="cellos-tender-coda.html" class="piece-card" data-title="Cello's Tender Coda">
         <span class="piece-number">N° — 02</span>
         <img src="img/piece2.jpeg" alt="Piece 02">
@@ -416,7 +501,6 @@
         </div>
       </a>
 
-      <!-- 세 번째 곡 카드 (클릭 시 3번 상세 페이지로 이동) -->
       <a href="cellos-lyrical-dream.html" class="piece-card" data-title="Cello's Lyrical Dream">
         <span class="piece-number">N° — 03</span>
         <img src="img/piece3.jpeg" alt="Piece 03">
@@ -435,7 +519,7 @@
     }
 
     const currentPath = window.location.pathname.split('/').pop() || 'index.html';
-    const navLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a');
+    const navLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a, .tablet-center-menu a');
 
     navLinks.forEach(link => {
       const linkHref = link.getAttribute('href');
@@ -453,11 +537,8 @@
     if (themeToggle) {
       themeToggle.addEventListener('click', () => {
         document.body.classList.toggle('light-mode');
-        if (document.body.classList.contains('light-mode')) {
-          localStorage.setItem('theme', 'light');
-        } else {
-          localStorage.setItem('theme', 'dark');
-        }
+        const isLight = document.body.classList.contains('light-mode');
+        localStorage.setItem('theme', isLight ? 'light' : 'dark');
       });
     }
 
@@ -465,8 +546,20 @@
     const mobileMenuClose = document.getElementById('mobileMenuClose');
     const mobileSidebar = document.getElementById('mobileSidebar');
     const mobileOverlay = document.getElementById('mobileOverlay');
+    const tabletCenterMenu = document.getElementById('tabletCenterMenu');
+
+    function isTabletViewport() {
+      return window.innerWidth <= 1024 && window.innerWidth > 768;
+    }
 
     function openMobileMenu() {
+      if (isTabletViewport()) {
+        if (tabletCenterMenu && mobileMenuOpen) {
+          const isOpen = tabletCenterMenu.classList.toggle('open');
+          mobileMenuOpen.classList.toggle('active', isOpen);
+        }
+        return;
+      }
       if (mobileSidebar && mobileOverlay) {
         mobileSidebar.classList.add('active');
         mobileOverlay.classList.add('active');
@@ -474,6 +567,8 @@
     }
 
     function closeMobileMenu() {
+      if (tabletCenterMenu) tabletCenterMenu.classList.remove('open');
+      if (mobileMenuOpen) mobileMenuOpen.classList.remove('active');
       if (mobileSidebar && mobileOverlay) {
         mobileSidebar.classList.remove('active');
         mobileOverlay.classList.remove('active');
@@ -483,6 +578,13 @@
     if (mobileMenuOpen) mobileMenuOpen.addEventListener('click', openMobileMenu);
     if (mobileMenuClose) mobileMenuClose.addEventListener('click', closeMobileMenu);
     if (mobileOverlay) mobileOverlay.addEventListener('click', closeMobileMenu);
+
+    window.addEventListener('resize', () => {
+      if (!isTabletViewport() && tabletCenterMenu) {
+        tabletCenterMenu.classList.remove('open');
+        if (mobileMenuOpen) mobileMenuOpen.classList.remove('active');
+      }
+    });
 
     cards.forEach(card => {
       const title = card.getAttribute('data-title');
