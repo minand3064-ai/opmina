@@ -60,7 +60,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      z-index: 100;
+      z-index: 210;
       background: linear-gradient(to bottom, var(--bg-color) 70%, transparent);
     }
 
@@ -167,18 +167,60 @@
       border: none;
       cursor: pointer;
       flex-direction: column;
-      justify-content: space-between;
-      width: 24px;
-      height: 16px;
+      justify-content: center;
+      gap: 6px;
+      width: 28px;
+      height: 28px;
       padding: 0;
     }
 
     .mobile-menu-btn span {
       display: block;
       width: 100%;
-      height: 2px;
+      height: 1.5px;
       background-color: var(--text-color);
-      transition: background-color 0.3s;
+      transition: transform 0.3s ease, background-color 0.3s;
+    }
+
+    .mobile-menu-btn.active span:nth-child(1) {
+      transform: translateY(3.75px) rotate(45deg);
+    }
+
+    .mobile-menu-btn.active span:nth-child(2) {
+      transform: translateY(-3.75px) rotate(-45deg);
+    }
+
+    /* 태블릿(769px ~ 1024px) 전용: 중앙 전체화면 메뉴 */
+    .tablet-center-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-color);
+      z-index: 150;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .tablet-center-menu.open {
+      display: flex;
+    }
+
+    .tablet-center-menu a {
+      text-decoration: none;
+      color: var(--text-color);
+      font-size: 24px;
+      font-weight: 300;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      opacity: 0.75;
+      transition: opacity 0.2s;
+    }
+
+    .tablet-center-menu a:hover,
+    .tablet-center-menu a.active {
+      opacity: 1;
     }
 
     .mobile-sidebar-overlay {
@@ -189,7 +231,7 @@
       opacity: 0;
       visibility: hidden;
       transition: all 0.35s ease;
-      z-index: 200;
+      z-index: 215;
     }
 
     .mobile-sidebar-overlay.active {
@@ -205,7 +247,7 @@
       max-width: 320px;
       height: 100%;
       background-color: var(--mobile-menu-bg);
-      z-index: 201;
+      z-index: 220;
       display: flex;
       flex-direction: column;
       padding: 40px 30px;
@@ -434,10 +476,33 @@
       text-decoration: none;
     }
 
+    /* 태블릿(769px ~ 1024px): 햄버거 노출 + 중앙 전체화면 메뉴 사용 */
+    @media (max-width: 1024px) and (min-width: 769px) {
+      header { padding: 0 28px; }
+      .nav-links { display: none; }
+      .mobile-menu-btn { display: flex; }
+      .mobile-sidebar, .mobile-sidebar-overlay { display: none !important; }
+    }
+
+    /* 모바일(768px 이하): 태블릿 중앙 메뉴 숨기고 모바일 사이드바 유지 */
     @media (max-width: 768px) {
       header { padding: 0 20px; }
       .nav-links { display: none; }
-      .mobile-menu-btn { display: flex; }
+      .mobile-menu-btn {
+        display: flex;
+        justify-content: space-between;
+        width: 24px;
+        height: 16px;
+        gap: 0;
+      }
+      .mobile-menu-btn span {
+        height: 2px;
+      }
+      .mobile-menu-btn.active span:nth-child(1),
+      .mobile-menu-btn.active span:nth-child(2) {
+        transform: none;
+      }
+      .tablet-center-menu { display: none !important; }
       main { padding: 130px 20px 60px; }
       .section-row {
         grid-template-columns: 1fr;
@@ -482,6 +547,14 @@
       </button>
     </div>
   </header>
+
+  <!-- 태블릿 중앙 메뉴 -->
+  <div class="tablet-center-menu" id="tabletCenterMenu">
+    <a href="about.html">About</a>
+    <a href="work.html">Work</a>
+    <a href="shop.html">Shop</a>
+    <a href="contact.html" class="active">Contact</a>
+  </div>
 
   <div class="mobile-sidebar-overlay" id="mobileOverlay"></div>
   <nav class="mobile-sidebar" id="mobileSidebar">
@@ -562,7 +635,7 @@
 
     // 2. 현재 페이지 파일명을 자동으로 감지하여 네비게이션 active 클래스 동적 부여
     const currentPath = window.location.pathname.split('/').pop() || 'index.html';
-    const navLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a');
+    const navLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a, .tablet-center-menu a');
 
     navLinks.forEach(link => {
       const linkHref = link.getAttribute('href');
@@ -591,8 +664,20 @@
     const mobileMenuClose = document.getElementById('mobileMenuClose');
     const mobileSidebar = document.getElementById('mobileSidebar');
     const mobileOverlay = document.getElementById('mobileOverlay');
+    const tabletCenterMenu = document.getElementById('tabletCenterMenu');
+
+    function isTabletViewport() {
+      return window.innerWidth <= 1024 && window.innerWidth > 768;
+    }
 
     function openMobileMenu() {
+      if (isTabletViewport()) {
+        if (tabletCenterMenu && mobileMenuOpen) {
+          const isOpen = tabletCenterMenu.classList.toggle('open');
+          mobileMenuOpen.classList.toggle('active', isOpen);
+        }
+        return;
+      }
       if (mobileSidebar && mobileOverlay) {
         mobileSidebar.classList.add('active');
         mobileOverlay.classList.add('active');
@@ -600,6 +685,8 @@
     }
 
     function closeMobileMenu() {
+      if (tabletCenterMenu) tabletCenterMenu.classList.remove('open');
+      if (mobileMenuOpen) mobileMenuOpen.classList.remove('active');
       if (mobileSidebar && mobileOverlay) {
         mobileSidebar.classList.remove('active');
         mobileOverlay.classList.remove('active');
@@ -609,6 +696,13 @@
     if (mobileMenuOpen) mobileMenuOpen.addEventListener('click', openMobileMenu);
     if (mobileMenuClose) mobileMenuClose.addEventListener('click', closeMobileMenu);
     if (mobileOverlay) mobileOverlay.addEventListener('click', closeMobileMenu);
+
+    window.addEventListener('resize', () => {
+      if (!isTabletViewport() && tabletCenterMenu) {
+        tabletCenterMenu.classList.remove('open');
+        if (mobileMenuOpen) mobileMenuOpen.classList.remove('active');
+      }
+    });
 
     // 4. Contact 폼 제출 기능
     const contactForm = document.getElementById('contactForm');
