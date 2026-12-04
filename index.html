@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>opmina — Pieces</title>
+  <title>opmina — Latest</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
@@ -304,6 +304,34 @@
       margin: 0 auto;
     }
 
+    .latest-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 14px;
+      margin-bottom: 28px;
+    }
+
+    body.light-mode .latest-header {
+      border-bottom-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .latest-label {
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--text-color);
+      opacity: 0.85;
+    }
+
+    .latest-sub {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: var(--muted-text);
+    }
+
     .grid-container {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -314,7 +342,7 @@
     .piece-card {
       position: relative;
       width: 100%;
-      height: 520px;
+      aspect-ratio: 1 / 1;
       border-radius: var(--card-radius);
       overflow: hidden;
       cursor: pointer;
@@ -422,7 +450,6 @@
         grid-template-columns: 1fr;
         gap: 20px;
       }
-      .piece-card { height: 400px; }
       .piece-title { font-size: 14px; letter-spacing: 1.5px; }
       .piece-status { font-size: 9px; letter-spacing: 1.5px; padding: 5px 10px; }
       .piece-number { font-size: 11px; top: 20px; left: 20px; }
@@ -449,7 +476,7 @@
     <div class="nav-area">
       <ul class="nav-links">
         <li><a href="about.html">About</a></li>
-        <li><a href="work.html" class="active">Work</a></li>
+        <li><a href="work.html">Work</a></li>
         <li><a href="shop.html">Shop</a></li>
         <li><a href="contact.html">Contact</a></li>
       </ul>
@@ -475,46 +502,24 @@
     <button class="mobile-close-btn" id="mobileMenuClose" aria-label="메뉴 닫기">&times;</button>
     <ul class="mobile-nav-links">
       <li><a href="about.html">About</a></li>
-      <li><a href="work.html" class="active">Work</a></li>
+      <li><a href="work.html">Work</a></li>
       <li><a href="shop.html">Shop</a></li>
       <li><a href="contact.html">Contact</a></li>
     </ul>
   </nav>
 
   <main>
+    <div class="latest-header">
+      <h1 class="latest-label">Latest</h1>
+      <span class="latest-sub">01 RELEASE</span>
+    </div>
+
     <div class="grid-container">
-      <a href="etude-for-ballet.html" class="piece-card" data-title="Étude for Ballet">
-        <span class="piece-number">N° — 01</span>
-        <img src="img/piece1.jpeg" alt="Piece 01">
+      <a href="munette.html" class="piece-card" data-title="Munette">
+        <span class="piece-number">MUNETTE — 01</span>
+        <img src="img/album1.png" alt="Munette">
         <div class="piece-overlay-info">
-          <div class="piece-title">Étude for Ballet</div>
-          <div class="piece-status">VIEW DETAIL</div>
-        </div>
-      </a>
-
-      <a href="cellos-tender-coda.html" class="piece-card" data-title="Cello's Tender Coda">
-        <span class="piece-number">N° — 02</span>
-        <img src="img/piece2.jpeg" alt="Piece 02">
-        <div class="piece-overlay-info">
-          <div class="piece-title">Cello's Tender Coda</div>
-          <div class="piece-status">VIEW DETAIL</div>
-        </div>
-      </a>
-
-      <a href="cellos-lyrical-dream.html" class="piece-card" data-title="Cello's Lyrical Dream">
-        <span class="piece-number">N° — 03</span>
-        <img src="img/piece3.jpeg" alt="Piece 03">
-        <div class="piece-overlay-info">
-          <div class="piece-title">Cello's Lyrical Dream</div>
-          <div class="piece-status">VIEW DETAIL</div>
-        </div>
-      </a>
-
-      <a href="fairy's-waltz.html" class="piece-card" data-title="Fairy's Waltz">
-        <span class="piece-number">N° — 04</span>
-        <img src="img/piece4.jpg" alt="Piece 04">
-        <div class="piece-overlay-info">
-          <div class="piece-title">Fairy's Waltz</div>
+          <div class="piece-title">Munette</div>
           <div class="piece-status">VIEW DETAIL</div>
         </div>
       </a>

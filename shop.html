@@ -347,8 +347,8 @@
 
     .shop-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      column-gap: 72px;
+      grid-template-columns: minmax(0, 520px);
+      justify-content: center;
       row-gap: 72px;
     }
 
@@ -359,24 +359,36 @@
       color: inherit;
     }
 
+    /* 이미지 칸 COMING SOON 플레이스홀더 (클릭 시 obj1.html 이동) */
     .product-img-box {
       width: 100%;
       aspect-ratio: 4 / 5;
       border-radius: 6px;
       overflow: hidden;
       background-color: var(--card-bg);
+      border: 1px dashed var(--border-color);
       margin-bottom: 20px;
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: border-color 0.3s ease, background-color 0.3s ease;
     }
 
-    .product-img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    .product-img-box:hover {
+      border-color: var(--text-color);
     }
 
-    .product-card:hover .product-img-box img { transform: scale(1.04); }
+    .img-coming-soon {
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: var(--muted-text);
+      opacity: 0.78;
+      pointer-events: none;
+    }
 
     .product-meta {
       display: flex;
@@ -660,7 +672,7 @@
       .mobile-sidebar, .mobile-sidebar-overlay { display: none !important; }
       .shop-hero { padding: 80px 32px 44px; }
       main { padding: 100px 32px 96px; }
-      .shop-grid { column-gap: 28px; row-gap: 52px; }
+      .shop-grid { grid-template-columns: minmax(0, 480px); row-gap: 52px; }
     }
 
     @media (max-width: 768px) {
@@ -749,34 +761,18 @@
   <!-- 스크롤 후 노출되는 제품 영역 -->
   <main id="shopObjects">
     <div class="shop-grid">
-      <article class="product-card" data-item="obj1" data-title="Kitty Paws Laptop Case" data-price="85000">
-        <a href="obj1.html" class="product-img-box">
-          <img src="img/obj1.png" alt="Kitty Paws MacBook & Laptop Case">
+      <article class="product-card" data-item="obj1" data-title="Munette Doll" data-price="120000">
+        <a href="obj1.html" class="product-img-box" aria-label="Munette Doll 상세페이지로 이동">
+          <span class="img-coming-soon">COMING SOON</span>
         </a>
-        <span class="product-num">Obj — 01 · MacBook &amp; Laptop Case</span>
+        <span class="product-num">Obj — 01 · Handmade Doll</span>
         <div class="product-meta">
-          <h2 class="product-title">Kitty Paws Laptop Case</h2>
-          <span class="product-price">KRW 85,000</span>
+          <h2 class="product-title">Munette Doll</h2>
+          <span class="product-price">KRW 120,000</span>
         </div>
-        <p class="product-sub">Cream patchwork fabric, lace, satin ribbon, and studs crafted as a MacBook &amp; laptop case.</p>
+        <p class="product-sub">Braided black hair, loose off-white linen tunic and trousers, stitched detail, and head cage.</p>
         <div class="product-actions">
           <a href="obj1.html" class="detail-link">View Detail</a>
-          <button type="button" class="buy-btn">BUY</button>
-        </div>
-      </article>
-
-      <article class="product-card" data-item="obj2" data-title="Scallop Lace Laptop Case" data-price="92000">
-        <a href="obj2.html" class="product-img-box">
-          <img src="img/obj2.png" alt="Scallop Lace MacBook & Laptop Case">
-        </a>
-        <span class="product-num">Obj — 02 · MacBook &amp; Laptop Case</span>
-        <div class="product-meta">
-          <h2 class="product-title">Scallop Lace Laptop Case</h2>
-          <span class="product-price">KRW 92,000</span>
-        </div>
-        <p class="product-sub">Black frame with eyelet embroidery and scallop lace trim for MacBook &amp; laptop protection.</p>
-        <div class="product-actions">
-          <a href="obj2.html" class="detail-link">View Detail</a>
           <button type="button" class="buy-btn">BUY</button>
         </div>
       </article>
@@ -958,7 +954,6 @@
       }
     });
 
-    // 스크롤 시 제품 그리드 노출
     function revealShopGrid() {
       const $main = $('#shopObjects');
       if ($main.hasClass('revealed')) return;

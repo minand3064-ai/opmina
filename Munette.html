@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>opmina — Munette</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #050505;
+      --text-color: #f2f2f2;
+      --muted-text: #777777;
+      --border-color: rgba(255, 255, 255, 0.12);
+      --mobile-menu-bg: #0a0a0a;
+      --accent-line: rgba(255, 255, 255, 0.36);
+    }
+
+    body.light-mode {
+      --bg-color: #f7f6f2;
+      --text-color: #1a1a1a;
+      --muted-text: #888888;
+      --border-color: rgba(0, 0, 0, 0.12);
+      --mobile-menu-bg: #eeece4;
+      --accent-line: rgba(0, 0, 0, 0.32);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      min-height: 100vh;
+      opacity: 0;
+    }
+
+    header {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 80px;
+      padding: 0 40px;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 100;
+      background: linear-gradient(to bottom, var(--bg-color) 65%, transparent);
+    }
+
+    .brand-area { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+    .logo { font-weight: 500; letter-spacing: 1.5px; text-decoration: none; color: var(--text-color); }
+    .back-link { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted-text); text-decoration: none; transition: color 0.2s; }
+    .back-link:hover { color: var(--text-color); }
+
+    .nav-area { display: flex; align-items: center; gap: 28px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; list-style: none; }
+    .nav-links a { text-decoration: none; color: var(--text-color); font-size: 13px; font-weight: 400; opacity: 0.7; transition: opacity 0.2s; position: relative; padding-bottom: 4px; }
+    .nav-links a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background-color: var(--text-color); transition: width 0.3s; }
+    .nav-links a:hover, .nav-links a.active { opacity: 1; }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+    .theme-toggle { width: 42px; height: 22px; border-radius: 999px; background-color: #1c1c1c; border: 1px solid #333; position: relative; cursor: pointer; }
+    body.light-mode .theme-toggle { background-color: #e2e0d8; border-color: #ccc; }
+    .theme-toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background-color: #555; transition: transform 0.3s; }
+    body.light-mode .theme-toggle::after { transform: translateX(20px); background-color: #222; }
+
+    main {
+      padding: 130px 40px 120px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* 정사각형 커버가 잘리지 않으면서 양옆 배경이 자연스럽게 이어지는 프레임 */
+    .detail-img-wrapper {
+      width: 100%;
+      height: 520px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 40px;
+      background-color: #141414;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-img-backdrop {
+      position: absolute;
+      inset: -24px;
+      width: calc(100% + 48px);
+      height: calc(100% + 48px);
+      object-fit: cover;
+      filter: blur(28px) brightness(0.45) saturate(1.1);
+      transform: scale(1.08);
+      pointer-events: none;
+    }
+
+    body.light-mode .detail-img-backdrop {
+      filter: blur(28px) brightness(0.88) saturate(1.05);
+    }
+
+    .detail-img-wrapper img.detail-img-main {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.35s ease;
+    }
+
+    .detail-sub-info {
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted-text);
+      margin-bottom: 12px;
+    }
+
+    .detail-title {
+      font-size: 34px;
+      font-weight: 400;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 35px;
+      line-height: 1.2;
+    }
+
+    .detail-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      margin-bottom: 36px;
+      padding-bottom: 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .meta-item label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted-text);
+      text-transform: uppercase;
+    }
+
+    .meta-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 85px;
+      padding: 0 16px;
+      height: 34px;
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      background: transparent;
+      color: var(--text-color);
+    }
+
+    /* 프로젝트명 에디토리얼 캡션 스타일 */
+    .album-project-note {
+      margin-bottom: 36px;
+      padding: 4px 0 4px 18px;
+      border-left: 1.5px solid var(--accent-line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .project-eyebrow {
+      font-size: 10px;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--muted-text);
+    }
+
+    .project-main-line {
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.4px;
+      color: var(--text-color);
+    }
+
+    .project-sub-line {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--muted-text);
+      letter-spacing: 0.2px;
+    }
+
+    .detail-description {
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.85;
+      letter-spacing: 0.2px;
+      opacity: 0.85;
+      margin-bottom: 48px;
+    }
+
+    /* 트랙리스트 섹션 */
+    .tracklist-section {
+      border-top: 1px solid var(--border-color);
+      padding-top: 28px;
+    }
+
+    .tracklist-label {
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--muted-text);
+      margin-bottom: 18px;
+    }
+
+    .track-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: background-color 0.25s ease;
+      border-radius: 4px;
+    }
+
+    .track-item:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    body.light-mode .track-item:hover {
+      background-color: rgba(0, 0, 0, 0.04);
+    }
+
+    .track-left {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+    }
+
+    .track-num {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: var(--muted-text);
+    }
+
+    .track-name {
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 1px;
+    }
+
+    .track-item.active .track-name {
+      font-weight: 500;
+    }
+
+    .track-play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 74px;
+      height: 30px;
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      background: transparent;
+      color: var(--text-color);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .track-item:hover .track-play-btn,
+    .track-item.playing .track-play-btn {
+      background-color: var(--text-color);
+      color: var(--bg-color);
+      border-color: var(--text-color);
+    }
+
+    @media (max-width: 768px) {
+      header { padding: 0 20px; }
+      .nav-links { display: none; }
+      main { padding: 100px 20px 60px; }
+      .detail-img-wrapper { height: 340px; }
+      .detail-img-wrapper img.detail-img-main {
+        width: 100%;
+        height: auto;
+        max-height: 100%;
+      }
+      .detail-title { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-area">
+      <a href="index.html" class="logo">opmina</a>
+      <span class="divider" style="color:var(--muted-text); font-weight:300;">|</span>
+      <a href="work.html" class="back-link">&larr; Back to Pieces</a>
+    </div>
+
+    <div class="nav-area">
+      <ul class="nav-links">
+        <li><a href="about.html">About</a></li>
+        <li><a href="work.html" class="active">Work</a></li>
+        <li><a href="shop.html">Shop</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <button class="theme-toggle" id="themeToggle"></button>
+    </div>
+  </header>
+
+  <main>
+    <div class="detail-img-wrapper">
+      <img class="detail-img-backdrop" src="img/album1.png" alt="" aria-hidden="true">
+      <img class="detail-img-main" id="albumCoverImg" src="img/album1.png" alt="Munette">
+    </div>
+
+    <div class="detail-sub-info">MUNETTE — 01 · SHADOW ALBUM</div>
+    <h1 class="detail-title">Munette</h1>
+
+    <div class="detail-meta-row">
+      <div class="meta-item">
+        <label>Year</label>
+        <div class="meta-badge">2026</div>
+      </div>
+      <div class="meta-item">
+        <label>Tracks</label>
+        <div class="meta-badge">03 PIECES</div>
+      </div>
+    </div>
+
+    <div class="album-project-note">
+      <span class="project-eyebrow">Project</span>
+      <div class="project-main-line">Munette (무네트)</div>
+      <div class="project-sub-line">opmina 아카이브 수록 잔혹 동화 사운드트랙 앨범</div>
+    </div>
+
+    <div class="detail-description">
+      사라진 메인 인형을 대신해 골동품 상점에서 데려온 쇠창살 쓴 핸드메이드 인형 ‘무네트’가 작은 그림자극장의 간판 스타가 되기까지의 이야기. 쇠창살이 끊어지며 드러나는 숨겨진 흔적과 스크린 뒤의 기묘한 역전을 담은 앨범.
+    </div>
+
+    <div class="tracklist-section">
+      <div class="tracklist-label">Tracklist</div>
+
+      <div class="track-item active" data-src="mp3/Track.1 Munette - opening.mp3" data-title="Track.1 Munette - opening">
+        <div class="track-left">
+          <span class="track-num">01</span>
+          <span class="track-name">Track.1 · Munette - opening</span>
+        </div>
+        <button type="button" class="track-play-btn">PLAY</button>
+      </div>
+
+      <div class="track-item" data-src="mp3/Track.2 Little Specimen.mp3" data-title="Track.2 Little Specimen">
+        <div class="track-left">
+          <span class="track-num">02</span>
+          <span class="track-name">Track.2 · Little Specimen</span>
+        </div>
+        <button type="button" class="track-play-btn">PLAY</button>
+      </div>
+
+      <div class="track-item" data-src="mp3/Track.3 Munette’s Debut.mp3" data-title="Track.3 Munette’s Debut">
+        <div class="track-left">
+          <span class="track-num">03</span>
+          <span class="track-name">Track.3 · Munette’s Debut</span>
+        </div>
+        <button type="button" class="track-play-btn">PLAY</button>
+      </div>
+    </div>
+
+    <audio id="albumAudio" src="mp3/Track.1 Munette - opening.mp3"></audio>
+  </main>
+
+  <script>
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') document.body.classList.add('light-mode');
+
+    $('#themeToggle').on('click', () => {
+      $('body').toggleClass('light-mode');
+      localStorage.setItem('theme', $('body').hasClass('light-mode') ? 'light' : 'dark');
+    });
+
+    $(document).ready(function() {
+      $('body').animate({ opacity: 1 }, 450);
+
+      const audio = document.getElementById('albumAudio');
+      let currentTrackEl = null;
+
+      function resetAllTracks() {
+        $('.track-item').removeClass('playing');
+        $('.track-play-btn').text('PLAY');
+      }
+
+      $('.track-item').on('click', function() {
+        const $this = $(this);
+        const src = $this.data('src');
+        const $btn = $this.find('.track-play-btn');
+
+        $('.track-item').removeClass('active');
+        $this.addClass('active');
+
+        if (currentTrackEl && currentTrackEl[0] === $this[0]) {
+          if (audio.paused) {
+            audio.play().then(() => {
+              $this.addClass('playing');
+              $btn.text('PAUSE');
+            }).catch(error => {
+              console.log("오디오 재생 실패:", error);
+              alert("음원 파일(" + src + ") 경로를 확인해 주세요!");
+            });
+          } else {
+            audio.pause();
+            $this.removeClass('playing');
+            $btn.text('PLAY');
+          }
+          return;
+        }
+
+        resetAllTracks();
+        audio.src = src;
+        audio.load();
+        currentTrackEl = $this;
+
+        audio.play().then(() => {
+          $this.addClass('playing');
+          $btn.text('PAUSE');
+        }).catch(error => {
+          console.log("오디오 재생 실패:", error);
+          alert("음원 파일(" + src + ") 경로를 확인해 주세요!");
+        });
+      });
+
+      audio.onended = function() {
+        resetAllTracks();
+      };
+    });
+  </script>
+</body>
+</html>
