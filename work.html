@@ -389,25 +389,6 @@
       width: 100%;
     }
 
-    /* 빈 섹션 플레이스홀더 */
-    .empty-slot {
-      height: 220px;
-      border: 1px dashed rgba(255, 255, 255, 0.12);
-      border-radius: var(--card-radius);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      letter-spacing: 2.5px;
-      text-transform: uppercase;
-      color: var(--muted-text);
-      opacity: 0.6;
-    }
-
-    body.light-mode .empty-slot {
-      border-color: rgba(0, 0, 0, 0.12);
-    }
-
     /* 카드 스타일 및 제이쿼리 등장 애니메이션 초기값 */
     .piece-card {
       position: relative;
@@ -643,9 +624,36 @@
     <section class="work-category-section" id="sec-pop">
       <div class="category-header">
         <h2 class="category-title">Songs</h2>
-        <span class="category-count">ARCHIVE</span>
+        <span class="category-count">03 PIECES</span>
       </div>
-      <div class="empty-slot">COMING SOON</div>
+      <div class="grid-container">
+        <a href="Let-the-Morning-In.html" class="piece-card" data-title="Let the Morning In">
+          <span class="piece-number">SONG — 01</span>
+          <img src="img/songs1.png" alt="Let the Morning In">
+          <div class="piece-overlay-info">
+            <div class="piece-title">Let the Morning In</div>
+            <div class="piece-status">VIEW DETAIL</div>
+          </div>
+        </a>
+
+        <a href="Save-a-Bite.html" class="piece-card" data-title="Save a Bite">
+          <span class="piece-number">SONG — 02</span>
+          <img src="img/songs2.png" alt="Save a Bite">
+          <div class="piece-overlay-info">
+            <div class="piece-title">Save a Bite</div>
+            <div class="piece-status">VIEW DETAIL</div>
+          </div>
+        </a>
+
+        <a href="Make-a-Small-Thing-Feel-Like.html" class="piece-card" data-title="Make a Small Thing Feel Like">
+          <span class="piece-number">SONG — 03</span>
+          <img src="img/songs3.png" alt="Make a Small Thing Feel Like">
+          <div class="piece-overlay-info">
+            <div class="piece-title">Make a Small Thing Feel Like</div>
+            <div class="piece-status">VIEW DETAIL</div>
+          </div>
+        </a>
+      </div>
     </section>
 
     <!-- 3. 사운드트랙 섹션 -->
